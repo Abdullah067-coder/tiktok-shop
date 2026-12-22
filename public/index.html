@@ -1,0 +1,557 @@
+<!doctype html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TikTok Shop</title>
+    <style>
+      body {
+        background: #000;
+        color: #fff;
+        font-family: Arial;
+        padding: 10px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 8px;
+        border: none;
+        background: #222;
+        color: #fff;
+      }
+      button {
+        background: #fe2c55;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin: 3px;
+        cursor: pointer;
+      }
+      .blue {
+        background: #25f4ee;
+        color: #000;
+      }
+      .card {
+        background: #111;
+        padding: 12px;
+        border-radius: 12px;
+        margin: 10px 0;
+      }
+      .hidden {
+        display: none;
+      }
+      img {
+        width: 100%;
+        border-radius: 10px;
+        max-height: 200px;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>🛍️ TikTok Shop</h2>
+    <div id="auth">
+      <h3>Login</h3>
+      <input id="l-email" placeholder="Email" /><input
+        id="l-pass"
+        type="password"
+        placeholder="Password"
+      /><button onclick="login()">Login</button>
+      <h3>Register</h3>
+      <input id="r-user" placeholder="Username" /><input
+        id="r-email"
+        placeholder="Email"
+      /><input id="r-pass" type="password" placeholder="Password" /><label
+        >ID Front</label
+      ><input id="r-front" type="file" /><label>ID Back</label
+      ><input id="r-back" type="file" /><button
+        class="blue"
+        onclick="register()"
+      >
+        Register
+      </button>
+      <p id="msg"></p>
+    </div>
+    <div id="app" class="hidden">
+      <p>
+        Welcome <b id="uname"></b> <button onclick="logout()">Logout</button>
+        <button onclick="showNoti()">🔔 Notifications</button>
+      </p>
+      <div id="noti"></div>
+      <div>
+        <button onclick="showPage('shop')">Shop</button
+        ><button onclick="showPage('my')">My Products</button
+        ><button onclick="showPage('orders')">Orders</button
+        ><button onclick="showPage('wallet')">Wallet</button
+        ><button onclick="showPage('profile')">Profile</button
+        ><button id="adminBtn" class="blue hidden" onclick="showPage('admin')">
+          Admin Panel
+        </button>
+      </div>
+      <div id="shopPage">
+        <h3>Shop</h3>
+        <div id="shopList"></div>
+      </div>
+      <div id="myPage" class="hidden">
+        <h3>My Products</h3>
+        <div id="myList"></div>
+      </div>
+      <div id="ordersPage" class="hidden">
+        <h3>Orders</h3>
+        <div id="orderList"></div>
+      </div>
+      <div id="walletPage" class="hidden">
+        <h3>Wallet</h3>
+        <p>
+          Total: $<span id="wTotal">0</span> | Sales: $<span id="wSales"
+            >0</span
+          >
+          | Profit: $<span id="wProfit">0</span> | Invest: $<span id="wInvest"
+            >0</span
+          >
+        </p>
+        <h3>Weekly Profit Graph</h3>
+        <canvas
+          id="profitChart"
+          width="300"
+          height="120"
+          style="background: #1a1a1a; border-radius: 10px; width: 100%"
+        ></canvas>
+        <h3>Withdraw</h3>
+        <input id="wd-amt" type="number" placeholder="Amount" /><select
+          id="wd-method"
+        >
+          <option>Bank</option>
+          <option>Blockchain</option></select
+        ><button onclick="withdraw()">Withdraw</button>
+        <h3>Fixed Savings</h3>
+        <input id="sv-amt" type="number" placeholder="Amount" /><select
+          id="sv-months"
+        >
+          <option value="1">1 Month</option>
+          <option value="6">6 Months</option>
+          <option value="9">9 Months</option></select
+        ><button class="blue" onclick="saveMoney()">Save</button>
+        <h3>Transactions</h3>
+        <div>
+          <button onclick="filterTx('All')">All</button
+          ><button onclick="filterTx('Deposit')">Deposits</button
+          ><button onclick="filterTx('Withdrawal')">Withdrawals</button>
+        </div>
+        <div id="txList"></div>
+      </div>
+      <div id="profilePage" class="hidden">
+        <h3>Profile</h3>
+        <p id="profInfo"></p>
+        <h4>Leave Review</h4>
+        <input id="rv-pid" type="number" placeholder="Product ID" /><input
+          id="rv-rate"
+          type="number"
+          placeholder="Rating 1-5"
+        /><input id="rv-cmt" placeholder="Comment" /><button onclick="review()">
+          Submit Review
+        </button>
+      </div>
+      <div id="adminPage" class="hidden">
+        <h3>Admin Panel</h3>
+        <h4>Add Product</h4>
+        <input id="p-title" placeholder="Title" /><input
+          id="p-desc"
+          placeholder="Description"
+        /><input id="p-price" type="number" placeholder="Price" /><input
+          id="p-profit"
+          type="number"
+          placeholder="Profit"
+        /><input id="p-img" placeholder="Image URL" /><button
+          onclick="addProduct()"
+        >
+          Add Product
+        </button>
+        <h4>Edit / Delete Product</h4>
+        <input id="e-id" type="number" placeholder="Product ID" /><input
+          id="e-title"
+          placeholder="New Title"
+        /><input id="e-price" type="number" placeholder="New Price" /><input
+          id="e-profit"
+          type="number"
+          placeholder="New Profit"
+        /><button class="blue" onclick="editProduct()">Edit</button
+        ><button onclick="delProduct()">Delete</button>
+        <h4>Set User Wallet</h4>
+        <input id="w-user" type="number" placeholder="User ID" /><input
+          id="w-total"
+          type="number"
+          placeholder="Total"
+        /><input id="w-sales" type="number" placeholder="Sales" /><input
+          id="w-profit"
+          type="number"
+          placeholder="Profit"
+        /><input id="w-invest" type="number" placeholder="Investment" /><button
+          onclick="setWallet()"
+        >
+          Set Wallet
+        </button>
+        <h4>Set Level</h4>
+        <input id="lv-user" type="number" placeholder="User ID" /><input
+          id="lv-val"
+          type="number"
+          placeholder="Level 1-5"
+        /><button class="blue" onclick="setLevel()">Set Level</button>
+        <h4>Place Order</h4>
+        <input id="o-user" type="number" placeholder="User ID" /><input
+          id="o-prod"
+          type="number"
+          placeholder="Product ID"
+        /><button onclick="placeOrder()">Place Order</button>
+        <h4>Order Status</h4>
+        <input id="os-id" type="number" placeholder="Order ID" /><select
+          id="os-st"
+        >
+          <option>pending</option>
+          <option>shipped</option>
+          <option>delivered</option>
+          <option>cancelled</option></select
+        ><button onclick="orderStatus()">Update</button>
+        <h4>Pending Approvals + ID View</h4>
+        <div id="userList"></div>
+      </div>
+    </div>
+    <script>
+      let token = localStorage.getItem("token"),
+        role = localStorage.getItem("role");
+      let headers = () => ({
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      });
+      let allTx = [];
+      function showPage(p) {
+        [
+          "shopPage",
+          "myPage",
+          "ordersPage",
+          "walletPage",
+          "profilePage",
+          "adminPage",
+        ].forEach((id) => document.getElementById(id).classList.add("hidden"));
+        document
+          .getElementById(
+            p === "shop"
+              ? "shopPage"
+              : p === "my"
+                ? "myPage"
+                : p === "orders"
+                  ? "ordersPage"
+                  : p === "wallet"
+                    ? "walletPage"
+                    : p === "profile"
+                      ? "profilePage"
+                      : "adminPage",
+          )
+          .classList.remove("hidden");
+        if (p === "shop") loadShop();
+        if (p === "my") loadMy();
+        if (p === "orders") loadOrders();
+        if (p === "wallet") loadWallet();
+        if (p === "profile") loadProfile();
+        if (p === "admin") loadAdmin();
+      }
+      async function login() {
+        let r = await (
+          await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("l-email").value,
+              password: document.getElementById("l-pass").value,
+            }),
+          })
+        ).json();
+        if (r.error)
+          return (document.getElementById("msg").innerText = r.error);
+        token = r.token;
+        role = r.role;
+        localStorage.setItem("token", token);
+        localStorage.setItem("role", role);
+        init();
+      }
+      async function register() {
+        let fd = new FormData();
+        fd.append("username", document.getElementById("r-user").value);
+        fd.append("email", document.getElementById("r-email").value);
+        fd.append("password", document.getElementById("r-pass").value);
+        if (document.getElementById("r-front").files[0])
+          fd.append("id_front", document.getElementById("r-front").files[0]);
+        if (document.getElementById("r-back").files[0])
+          fd.append("id_back", document.getElementById("r-back").files[0]);
+        let r = await (
+          await fetch("/api/register", { method: "POST", body: fd })
+        ).json();
+        document.getElementById("msg").innerText = r.success
+          ? "Registered! Wait for Approval"
+          : r.error || "Error";
+      }
+      function logout() {
+        localStorage.clear();
+        location.reload();
+      }
+      function init() {
+        if (!token) return;
+        document.getElementById("auth").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById("uname").innerText =
+          localStorage.getItem("role") === "admin" ? "ROCKYBHAI" : "";
+        if (role === "admin")
+          document.getElementById("adminBtn").classList.remove("hidden");
+        loadShop();
+      }
+      async function loadShop() {
+        let d = await (await fetch("/api/products")).json();
+        document.getElementById("shopList").innerHTML =
+          d
+            .map(
+              (p) =>
+                `<div class="card"><img src="${p.image || "https://via.placeholder.com/300"}"><h3>${p.title} (ID:${p.id})</h3><p>${p.description || ""}</p><p>Price: $${p.price} | Profit: $${p.profit}</p><button onclick="distribute(${p.id})">Distribute</button><button class="blue" onclick="viewReviews(${p.id})">Reviews</button><div id="rv-${p.id}"></div></div>`,
+            )
+            .join("") || "No Products Yet";
+      }
+      async function distribute(id) {
+        let r = await (
+          await fetch("/api/distribute/" + id, {
+            method: "POST",
+            headers: headers(),
+          })
+        ).json();
+        alert(r.success ? "Distributed Successfully" : "Error");
+        loadMy();
+      }
+      async function loadMy() {
+        let d = await (
+          await fetch("/api/my-products", { headers: headers() })
+        ).json();
+        document.getElementById("myList").innerHTML =
+          d
+            .map(
+              (x) =>
+                `<div class="card"><h3>${x.title}</h3><p>Price $${x.price} | Profit $${x.profit}</p></div>`,
+            )
+            .join("") || "No Distributed Products";
+      }
+      async function loadOrders() {
+        let d = await (
+          await fetch("/api/orders", { headers: headers() })
+        ).json();
+        document.getElementById("orderList").innerHTML =
+          d
+            .map(
+              (o) =>
+                `<div class="card"><p>Order ID: ${o.id} | User: ${o.user_id} | Product: ${o.product_id} | Status: ${o.status}</p></div>`,
+            )
+            .join("") || "No Orders";
+      }
+      async function loadWallet() {
+        let d = await (
+          await fetch("/api/wallet", { headers: headers() })
+        ).json();
+        document.getElementById("wTotal").innerText = d.balance;
+        document.getElementById("wSales").innerText = d.sales;
+        document.getElementById("wProfit").innerText = d.profit;
+        document.getElementById("wInvest").innerText = d.investment;
+        allTx = d.transactions || [];
+        filterTx("All");
+        drawChart();
+      }
+      function filterTx(t) {
+        let l =
+          t === "All"
+            ? allTx
+            : allTx.filter((x) =>
+                x.type.toLowerCase().includes(t.toLowerCase()),
+              );
+        document.getElementById("txList").innerHTML =
+          l
+            .map((x) => `<p>${x.type} - $${x.amount} - ${x.created_at}</p>`)
+            .join("") || "No Transactions";
+      }
+      function drawChart() {
+        let c = document.getElementById("profitChart");
+        if (!c) return;
+        let ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, 300, 120);
+        ctx.fillStyle = "#FE2C55";
+        [20, 40, 30, 70, 50, 90, 60].forEach((v, i) =>
+          ctx.fillRect(10 + i * 40, 110 - v, 25, v),
+        );
+        ctx.fillStyle = "#fff";
+        ctx.fillText("Mon Tue Wed Thu Fri Sat Sun", 10, 115);
+      }
+      async function withdraw() {
+        let r = await (
+          await fetch("/api/withdraw", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({
+              amount: document.getElementById("wd-amt").value,
+              method: document.getElementById("wd-method").value,
+            }),
+          })
+        ).json();
+        alert(r.success ? "Withdraw Requested" : "Error");
+        loadWallet();
+      }
+      async function saveMoney() {
+        let r = await (
+          await fetch("/api/savings", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({
+              amount: document.getElementById("sv-amt").value,
+              months: document.getElementById("sv-months").value,
+            }),
+          })
+        ).json();
+        alert(r.success ? "Saved!" : "Error");
+      }
+      async function showNoti() {
+        let d = await (
+          await fetch("/api/notifications", { headers: headers() })
+        ).json();
+        document.getElementById("noti").innerHTML =
+          d.map((n) => `<p>🔔 ${n.message}</p>`).join("") || "No Notifications";
+      }
+      async function loadProfile() {
+        document.getElementById("profInfo").innerText =
+          "Logged in as: " + localStorage.getItem("role");
+      }
+      async function review() {
+        await fetch("/api/reviews", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            product_id: document.getElementById("rv-pid").value,
+            rating: document.getElementById("rv-rate").value,
+            comment: document.getElementById("rv-cmt").value,
+          }),
+        });
+        alert("Review Added");
+      }
+      async function viewReviews(id) {
+        let d = await (await fetch("/api/reviews/" + id)).json();
+        document.getElementById("rv-" + id).innerHTML =
+          d.map((r) => `<p>⭐${r.rating} - ${r.comment}</p>`).join("") ||
+          "No Reviews";
+      }
+      async function addProduct() {
+        await fetch("/api/admin/product", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            title: document.getElementById("p-title").value,
+            description: document.getElementById("p-desc").value,
+            price: document.getElementById("p-price").value,
+            profit: document.getElementById("p-profit").value,
+            image: document.getElementById("p-img").value,
+          }),
+        });
+        alert("Product Added");
+        loadShop();
+      }
+      async function editProduct() {
+        await fetch(
+          "/api/admin/product/" + document.getElementById("e-id").value,
+          {
+            method: "PUT",
+            headers: headers(),
+            body: JSON.stringify({
+              title: document.getElementById("e-title").value,
+              price: document.getElementById("e-price").value,
+              profit: document.getElementById("e-profit").value,
+            }),
+          },
+        );
+        alert("Updated");
+      }
+      async function delProduct() {
+        await fetch(
+          "/api/admin/product/" + document.getElementById("e-id").value,
+          { method: "DELETE", headers: headers() },
+        );
+        alert("Deleted");
+      }
+      async function setWallet() {
+        await fetch("/api/admin/wallet", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            user_id: document.getElementById("w-user").value,
+            total_balance: document.getElementById("w-total").value,
+            sales: document.getElementById("w-sales").value,
+            profit: document.getElementById("w-profit").value,
+            investment: document.getElementById("w-invest").value,
+          }),
+        });
+        alert("Wallet Updated");
+      }
+      async function setLevel() {
+        await fetch("/api/admin/level", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            user_id: document.getElementById("lv-user").value,
+            level: document.getElementById("lv-val").value,
+          }),
+        });
+        alert("Level Updated");
+      }
+      async function placeOrder() {
+        await fetch("/api/admin/order", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            user_id: document.getElementById("o-user").value,
+            product_id: document.getElementById("o-prod").value,
+          }),
+        });
+        alert("Order Placed");
+      }
+      async function orderStatus() {
+        await fetch("/api/admin/order-status", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            id: document.getElementById("os-id").value,
+            status: document.getElementById("os-st").value,
+          }),
+        });
+        alert("Status Updated");
+      }
+      async function loadAdmin() {
+        let d = await (
+          await fetch("/api/admin/users", { headers: headers() })
+        ).json();
+        document.getElementById("userList").innerHTML = d
+          .map(
+            (u) =>
+              `<div class="card"><p>ID:${u.id} | ${u.username} | ${u.email} | Level:${u.level} | Approved:${u.approved ? "Yes" : "No"} | ID Front: ${u.id_front ? `<a href="/uploads/${u.id_front}" target="_blank" style="color:#25F4EE">View Front</a>` : "No"} | ID Back: ${u.id_back ? `<a href="/uploads/${u.id_back}" target="_blank" style="color:#25F4EE">View Back</a>` : "No"}</p>${u.approved ? "" : `<button onclick="approve(${u.id})">Approve</button><button onclick="reject(${u.id})">Reject</button>`}</div>`,
+          )
+          .join("");
+      }
+      async function approve(id) {
+        await fetch("/api/admin/approve/" + id, {
+          method: "POST",
+          headers: headers(),
+        });
+        loadAdmin();
+      }
+      async function reject(id) {
+        await fetch("/api/admin/reject/" + id, {
+          method: "POST",
+          headers: headers(),
+        });
+        loadAdmin();
+      }
+      init();
+    </script>
+  </body>
+</html>
